@@ -2,17 +2,17 @@ ci:
   autoupdate_schedule: 'quarterly'
 repos:
   - repo: https://github.com/PyCQA/flake8
-    rev: 4.0.1
+    rev: 5.0.4
     hooks:
       - id: flake8
         additional_dependencies: [flake8-typing-imports==1.7.0]
   - repo: https://github.com/myint/autoflake
-    rev: v1.4
+    rev: v2.3.1
     hooks:
       - id: autoflake
         args: ["--in-place", "--remove-all-unused-imports", "--ignore-init-module-imports", "--remove-unused-variables"]
   - repo: https://github.com/PyCQA/isort
-    rev: 5.10.1
+    rev: 5.11.5
     hooks:
       - id: isort
   - repo: https://github.com/psf/black
@@ -37,10 +37,10 @@ repos:
       files: \.ts$  # *.ts
       types: [file]
       additional_dependencies:
-        - eslint
-        - prettier
-        - typescript
-        - '@typescript-eslint/eslint-plugin'
-        - '@typescript-eslint/parser'
-        - 'eslint-config-prettier'
-        - 'eslint-plugin-prettier'
+        - 'eslint@8.12.0'
+        - 'prettier@2.6.2'
+        - 'typescript@3.7.7'
+        - '@typescript-eslint/eslint-plugin@5.18.0'
+        - '@typescript-eslint/parser@5.18.0'
+        - 'eslint-config-prettier@6.15.0'
+        - 'eslint-plugin-prettier@3.4.1'
