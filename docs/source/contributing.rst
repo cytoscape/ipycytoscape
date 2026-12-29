@@ -40,15 +40,24 @@ or in the `Gitter chat <https://gitter.im/QuantStack/Lobby>`_.
 pre-commit
 ^^^^^^^^^^
 
-You can install `pre-commit <pre-commit.com>`_ hooks like so:
+The optional `pre-commit <https://pre-commit.com/>`_ hooks use Python 3.12.
+You can give the hooks their own environment and keep using your current
+Python version for the library. From the repository root, run:
 
 .. code-block:: bash
 
-    pip install pre-commit
-    pre-commit install
+    conda create -n ipycytoscape-hooks -c conda-forge python=3.12 pre-commit
+    conda run -n ipycytoscape-hooks pre-commit install --install-hooks
 
-This will then run automated checks whenever you ``git commit``. If you don't want to do this then that's
-ok as the pre-commit.ci bot will automatically push fixes to your pull requests.
+If you already have a Python 3.12 environment, activate it and run:
+
+.. code-block:: bash
+
+    python -m pip install pre-commit
+    pre-commit install --install-hooks
+
+Git runs the checks whenever you commit. If you skip the local setup,
+pre-commit.ci still runs the checks on pull requests.
 
 Documentation
 -------------
