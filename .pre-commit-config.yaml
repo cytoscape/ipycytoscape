@@ -1,5 +1,8 @@
 ci:
   autoupdate_schedule: 'quarterly'
+# Keep the hooks on a Python version supported by Black and pyupgrade.
+default_language_version:
+  python: python3.12
 repos:
   - repo: https://github.com/PyCQA/flake8
     rev: 5.0.4
