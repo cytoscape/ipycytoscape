@@ -109,12 +109,7 @@ pip install -e ".[test, docs]"
 jupyter labextension develop . --overwrite
 ```
 
-optionally install the pre-commit hooks with:
-
-```bash
-pre-commit install
-```
-
+The [optional pre-commit hooks](docs/source/contributing.rst#pre-commit) use Python 3.12 and can run in a separate environment.
 
 Or for classic notebook, you can run:
 
