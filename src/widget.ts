@@ -107,6 +107,9 @@ export class CytoscapeView extends DOMWidgetView {
   nodeViews: any = [];
   edgeViews: any = [];
   monitored: any = {};
+  // Cytoscape elements by node/edge model, so a view that is rebuilt for an
+  // element that is still in the graph can reuse the existing element.
+  private _elements = new Map<any, any>();
 
   render() {
     this.el.classList.add('custom-widget');
@@ -374,38 +377,65 @@ export class CytoscapeView extends DOMWidgetView {
   }
 
   async addNodeModel(NodeModel: NodeModel) {
-    const node = this.cytoscape_obj.add(NodeModel.asCyObj());
-    const child = await this.create_child_view(NodeModel, {
+    let node = this._elements.get(NodeModel);
+    if (!node || node.removed()) {
+      node = this.cytoscape_obj.add(NodeModel.asCyObj());
+      this._elements.set(NodeModel, node);
+    }
+    const child: any = await this.create_child_view(NodeModel, {
       cytoscapeView: this,
     });
+    child.elem = node;
     this._addElementListeners(node, child);
-    node.on('grab', (event) => {
+    node.on('grab', (event: any) => {
       child.model.set('grabbed', true);
       child.model.save_changes();
     });
-    node.on('free', (event) => {
+    node.on('free', (event: any) => {
       child.model.set('grabbed', false);
       child.model.save_changes();
     });
     return child;
   }
 
+  // jupyter-widgets' ViewList rebuilds every view from the first changed
+  // index on, so this is also called for nodes that are still in the graph.
+  // Only remove the element (and mark the model removed) when the node is
+  // really gone from the graph.
   removeNodeView(nodeView: any) {
-    nodeView.model.set('removed', true);
-    nodeView.remove();
+    this._removeElementView(nodeView, 'nodes');
   }
 
   async addEdgeModel(EdgeModel: EdgeModel) {
-    const edge = this.cytoscape_obj.add(EdgeModel.asCyObj());
-    const child = await this.create_child_view(EdgeModel, {
+    let edge = this._elements.get(EdgeModel);
+    if (!edge || edge.removed()) {
+      edge = this.cytoscape_obj.add(EdgeModel.asCyObj());
+      this._elements.set(EdgeModel, edge);
+    }
+    const child: any = await this.create_child_view(EdgeModel, {
       cytoscapeView: this,
     });
+    child.elem = edge;
     this._addElementListeners(edge, child);
     return child;
   }
 
   removeEdgeView(edgeView: any) {
-    edgeView.model.set('removed', true);
-    edgeView.remove();
+    this._removeElementView(edgeView, 'edges');
+  }
+
+  private _removeElementView(view: any, key: 'nodes' | 'edges') {
+    const graph = (this as any).model.get('graph');
+    const items = graph ? graph.get(key) : [];
+    const stillPresent = !!items && items.indexOf(view.model) !== -1;
+    if (!stillPresent) {
+      const elem = this._elements.get(view.model) || view.elem;
+      this._elements.delete(view.model);
+      if (elem && !elem.removed()) {
+        elem.remove();
+      }
+      view.model.set('removed', true);
+    }
+    view.remove();
   }
 }
